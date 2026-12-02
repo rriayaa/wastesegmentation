@@ -1,9 +1,17 @@
 # Frontend (`frontend/`)
 
-Folder ini dikerjakan oleh bagian **Frontend**.
+Antarmuka web untuk upload foto UAV dan visualisasi hasil *instance segmentation* sampah.
 
-## Tugas Utama
-1. Membuat halaman upload / drag-and-drop foto UAV.
-2. Mengirim gambar ke endpoint Backend (`POST /predict`).
-3. Menampilkan hasil gambar yang sudah tersegmentasi (*mask* / *bounding box*) beserta daftar jenis & jumlah sampah yang terdeteksi.
+## Menjalankan di Lokal
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+Aplikasi akan berjalan di `http://localhost:5173`.
 
+## Konfigurasi Backend
+Secara default, frontend terhubung ke `http://localhost:8000` (sesuai [docs/api_contract.md](../docs/api_contract.md)).
+Jika alamat backend berbeda, salin `.env.example` menjadi `.env` lalu ubah `VITE_API_BASE_URL`.
+
+> **Mode Demo Otomatis**: Jika server backend belum dijalankan, tampilan tetap bisa diuji menggunakan mode simulasi bawaan setelah meng-upload foto UAV.
