@@ -1,6 +1,6 @@
 # AeroWaste — UAV Waste Instance Segmentation
 
-Sistem deteksi dan *instance segmentation* sampah dari citra UAV (*drone*) pada dataset **DroneWaste**, dilengkapi **FastAPI** sebagai backend inferensi model (`models/best.pt`) dan **React + Vite** sebagai antarmuka inspeksi visual.
+Sistem *instance segmentation* sampah dari citra UAV (*drone*) pada dataset **DroneWaste**, dilengkapi **FastAPI** sebagai backend inferensi model (`models/best.pt`) dan **React + Vite** sebagai antarmuka inspeksi visual.
 
 Proyek ini dikembangkan untuk Tugas 2 Deep Learning — Teknologi Informasi, Universitas Udayana.
 
