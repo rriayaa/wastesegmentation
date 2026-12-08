@@ -1,25 +1,46 @@
-# UAV Waste Instance Segmentation
+# UAV Waste Instance Segmentation (YOLOv11-seg)
 
-Project untuk mendeteksi dan melakukan *instance segmentation* sampah dari foto UAV (*drone*) menggunakan model yang sudah di-*training* (`best.pt`).
+Project Tugas 2 Deep Learning (Teknologi Informasi, Universitas Udayana): **Pengembangan Model Deep Learning dan Implementasi API & Web Studio** untuk *instance segmentation* sampah dari foto UAV (*drone*) menggunakan `models/best.pt`.
 
-## Pembagian Tugas
-- **Frontend (`frontend/`)**: Upload foto UAV, menampilkan hasil segmentasi (mask/bounding box), ringkasan jumlah & jenis sampah, dan antarmuka pengguna.
-- **Backend (`backend/`)**: API server (misal FastAPI / Flask) yang memuat model `models/best.pt` untuk inferensi gambar UAV.
-
-## Struktur Folder
+## Pembagian Tugas & Struktur Folder
 ```text
 wastesegmentation/
-├── backend/             # Backend server (anggita)
-├── frontend/            # Aplikasi frontend (ria)
-├── models/              # Tempat menyimpan model best.pt
-├── docs/                # Dokumentasi & kontrak API (frontend <-> backend)
-├── .gitignore           # Daftar file/folder yang tidak di-upload ke GitHub
-└── README.md            # Panduan utama project
+├── api/                 # Backend FastAPI + YOLOv11-seg (anggita)
+├── frontend/            # Web Studio React + Vite + Tailwind (ria)
+├── models/              # Model weights (best.pt)
+├── docs/                # Dokumentasi & kontrak API
+├── requirements.txt     # Dependensi Python backend
+├── .gitignore
+└── README.md
 ```
 
-## Cara Mulai Kolaborasi
-1. **Frontend**: Masuk ke folder `frontend/` dan inisialisasi framework 
-2. **Backend**: Masuk ke folder `backend/` dan buat endpoint sesuai kesepakatan di [docs/api_contract.md](docs/api_contract.md).
-3. **Model (`best.pt`)**: Letakkan file `best.pt` di dalam folder `models/`.
-   > **Catatan ukuran file**: GitHub membatasi ukuran file maksimal **100 MB** per file (dan menyarankan < 50 MB). Jika `best.pt` berukuran lebih dari 100 MB, aktifkan baris `*.pt` di `.gitignore` dan bagikan `best.pt` lewat Google Drive / Git LFS.
+## Daftar Kelas Sampah (10 Kategori)
+1. `Metal barrels`
+2. `Plastic packaging`
+3. `Pallets`
+4. `Vehicles`
+5. `Tyres`
+6. `Asbestos`
+7. `Textile`
+8. `Construction and demolition materials`
+9. `Scrap`
+10. `Mixed items`
 
+## Cara Menjalankan Project
+
+### 1. Backend (`api/`)
+Pastikan Python 3.10+ sudah terpasang:
+```bash
+pip install -r requirements.txt
+uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+```
+- Swagger UI: `http://localhost:8000/docs`
+- Health Check: `http://localhost:8000/health`
+
+### 2. Frontend (`frontend/`)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Buka `http://localhost:5173` di browser.

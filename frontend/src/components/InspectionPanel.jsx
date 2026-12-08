@@ -1,4 +1,12 @@
-import { Download, SlidersHorizontal, Crosshair, FileJson } from 'lucide-react';
+import { useState } from 'react';
+import {
+  Download,
+  SlidersHorizontal,
+  Crosshair,
+  FileJson,
+  ExternalLink,
+  Info,
+} from 'lucide-react';
 import { getClassStyle } from '../utils/classColors';
 
 export default function InspectionPanel({
@@ -6,6 +14,7 @@ export default function InspectionPanel({
   result,
   allDetections,
   detections,
+  wasteClasses,
   confidenceThreshold,
   onConfidenceChange,
   activeClassFilter,
@@ -13,7 +22,7 @@ export default function InspectionPanel({
   selectedId,
   onSelectDetection,
 }) {
-  // Compute class counts from confidence-filtered detections (before class filter)
+  const [showConfInfo, setShowConfInfo] = useState(false);
   const thresholdFiltered = (allDetections || []).filter(
     (det) => (det.confidence ?? 0) >= confidenceThreshold
   );
@@ -91,38 +100,85 @@ export default function InspectionPanel({
       a.download = `aerowaste-segmented-${Date.now()}.png`;
       a.click();
     };
-    img.src = result.annotated_image_base64
-      ? `data:image/jpeg;base64,${result.annotated_image_base64}`
-      : imageInfo.url;
+    img.src = result.images?.segmented_image_url || imageInfo.url;
   };
 
   return (
-    <aside className="flex h-full w-full flex-col border-t border-slate-200 bg-white lg:w-[360px] lg:shrink-0 lg:border-t-0 lg:border-l">
+    <aside className="flex h-full w-full flex-col border-t border-zinc-200 bg-white lg:w-[360px] lg:shrink-0 lg:border-t-0 lg:border-l">
       {/* Inspector Header */}
-      <div className="flex h-11 shrink-0 items-center justify-between border-b border-slate-200 px-4">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+      <div className="flex h-11 shrink-0 items-center justify-between border-b border-zinc-200 px-4">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
           Inspector
         </span>
-        {result && (
-          <span className="font-mono-tabular rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-            {result.source === 'live' ? 'best.pt' : 'demo-sim'}
-          </span>
-        )}
+        <span className="font-mono-tabular rounded bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
+          {result ? (result.source === 'live' ? 'YOLOv11-seg' : 'demo-sim') : 'best.pt'}
+        </span>
       </div>
 
       {!result ? (
-        <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-          <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-400">
-            <Crosshair className="h-4 w-4" strokeWidth={1.6} />
+        <div className="flex flex-1 flex-col justify-between overflow-y-auto p-5">
+          <div className="space-y-5">
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
+              <div className="mb-2 flex items-center gap-2 text-slate-800">
+                <Crosshair className="h-4 w-4 text-teal-700" strokeWidth={1.75} />
+                <p className="text-xs font-semibold">
+                  {imageInfo ? 'Image Ready' : 'Awaiting UAV Imagery'}
+                </p>
+              </div>
+              <p className="text-xs leading-relaxed text-slate-500">
+                {imageInfo
+                  ? 'Click Run Segmentation in the top bar to detect and segment waste instances.'
+                  : 'Upload an aerial drone photograph on the canvas to start waste instance segmentation.'}
+              </p>
+            </div>
+
+            <div>
+              <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Model Specifications
+              </p>
+              <div className="space-y-1.5 text-xs">
+                <div className="flex items-center justify-between rounded-md border border-slate-100 px-3 py-2">
+                  <span className="text-slate-500">Architecture</span>
+                  <span className="font-medium text-slate-800">YOLOv11-seg</span>
+                </div>
+                <div className="flex items-center justify-between rounded-md border border-slate-100 px-3 py-2">
+                  <span className="text-slate-500">Input Size</span>
+                  <span className="font-mono-tabular font-medium text-slate-800">
+                    640 × 640
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-md border border-slate-100 px-3 py-2">
+                  <span className="text-slate-500">Endpoint</span>
+                  <span className="font-mono-tabular font-medium text-slate-800">
+                    POST /predict
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Class Catalog ({wasteClasses.length})
+              </p>
+              <div className="grid grid-cols-1 gap-1">
+                {wasteClasses.map((cls) => {
+                  const style = getClassStyle(cls);
+                  return (
+                    <div
+                      key={cls}
+                      className="flex items-center gap-2 rounded px-2 py-1 text-xs text-slate-600"
+                    >
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: style.dot }}
+                      />
+                      <span className="truncate">{cls}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-          <p className="text-xs font-medium text-slate-800">
-            Ready for inspection
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-500">
-            {imageInfo
-              ? 'Click Run Segmentation in the top bar to detect and segment waste objects.'
-              : 'Upload a UAV image on the canvas to begin.'}
-          </p>
         </div>
       ) : (
         <div className="flex flex-1 flex-col overflow-hidden">
@@ -152,15 +208,53 @@ export default function InspectionPanel({
           </div>
 
           {/* Confidence Slider */}
-          <div className="shrink-0 border-b border-slate-200 px-4 py-3">
+          <div className="relative shrink-0 border-b border-slate-200 px-4 py-3">
             <div className="mb-2 flex items-center justify-between">
-              <label
-                htmlFor="confidence-slider"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-slate-400" strokeWidth={1.75} />
-                <span>Confidence Threshold</span>
-              </label>
+              <div className="flex items-center gap-1.5">
+                <label
+                  htmlFor="confidence-slider"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-slate-400" strokeWidth={1.75} />
+                  <span>Confidence Threshold</span>
+                </label>
+
+                <div
+                  className="relative flex items-center"
+                  onMouseEnter={() => setShowConfInfo(true)}
+                  onMouseLeave={() => setShowConfInfo(false)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setShowConfInfo((v) => !v)}
+                    aria-label="Penjelasan Confidence Threshold"
+                    className="flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <Info className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  </button>
+
+                  {showConfInfo && (
+                    <div className="absolute top-6 left-1/2 z-30 w-64 -translate-x-1/2 rounded-lg border border-slate-700 bg-slate-900 p-3 text-[11px] leading-relaxed text-slate-200 shadow-xl">
+                      <p className="font-semibold text-white">
+                        Batas Keyakinan AI
+                      </p>
+                      <p className="mt-1 text-slate-300">
+                        Mengatur seberapa yakin model AI sebelum menampilkan objek sampah:
+                      </p>
+                      <ul className="mt-1.5 space-y-1 text-slate-300">
+                        <li>
+                          <span className="font-medium text-teal-400">Tinggi (kanan):</span>{' '}
+                          Hanya objek yang sangat pasti yang muncul (lebih akurat, lebih sedikit).
+                        </li>
+                        <li>
+                          <span className="font-medium text-amber-400">Rendah (kiri):</span>{' '}
+                          Objek yang agak samar ikut terdeteksi (lebih sensitif, bisa ada salah deteksi).
+                        </li>
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </div>
               <span className="font-mono-tabular text-xs font-semibold text-slate-900">
                 {Math.round(confidenceThreshold * 100)}%
               </span>
@@ -168,7 +262,7 @@ export default function InspectionPanel({
             <input
               id="confidence-slider"
               type="range"
-              min="0.1"
+              min="0.25"
               max="0.95"
               step="0.05"
               value={confidenceThreshold}
@@ -197,7 +291,7 @@ export default function InspectionPanel({
             {sortedClasses.length === 0 ? (
               <p className="text-xs text-slate-400">No objects above threshold.</p>
             ) : (
-              <div className="space-y-2">
+              <div className="max-h-36 space-y-1.5 overflow-y-auto pr-1">
                 {sortedClasses.map(([cls, count]) => {
                   const style = getClassStyle(cls);
                   const isActive = activeClassFilter === cls;
@@ -294,24 +388,52 @@ export default function InspectionPanel({
             </div>
           </div>
 
-          {/* Export Footer */}
-          <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-slate-200 p-3">
-            <button
-              type="button"
-              onClick={handleExportPng}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              <Download className="h-3.5 w-3.5 text-slate-500" strokeWidth={1.75} />
-              <span>Export PNG</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleExportJson}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              <FileJson className="h-3.5 w-3.5 text-slate-500" strokeWidth={1.75} />
-              <span>Export JSON</span>
-            </button>
+          {/* Backend Rendered Outputs + Export Footer */}
+          <div className="shrink-0 space-y-2 border-t border-slate-200 p-3">
+            {result.images?.mask_map_url && (
+              <div className="flex items-center justify-between px-1 text-[11px] text-slate-500">
+                <span>Backend Outputs</span>
+                <div className="flex items-center gap-3">
+                  <a
+                    href={result.images.segmented_image_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-teal-700"
+                  >
+                    <span>Segmented</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                  <a
+                    href={result.images.mask_map_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-teal-700"
+                  >
+                    <span>Mask Map</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={handleExportPng}
+                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                <Download className="h-3.5 w-3.5 text-slate-500" strokeWidth={1.75} />
+                <span>Export PNG</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExportJson}
+                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                <FileJson className="h-3.5 w-3.5 text-slate-500" strokeWidth={1.75} />
+                <span>Export JSON</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

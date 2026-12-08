@@ -5,6 +5,8 @@ __pycache__/
 .venv/
 venv/
 env/
+.ultralytics/
+static/outputs/
 
 # Node / Frontend
 node_modules/
@@ -29,4 +31,3 @@ Thumbs.db
 
 # Model weights (hapus tanda # di bawah jika best.pt > 100 MB agar tidak ditolak GitHub)
 # models/*.pt
-
