@@ -237,7 +237,7 @@ export default function ImageCanvas({
                   SAMPLE_FRAME_01.JPG
                 </span>
                 <span className="font-mono-tabular text-[10px] text-emerald-400">
-                  YOLOv11-SEG
+                  YOLOv26n-SEG
                 </span>
               </div>
 

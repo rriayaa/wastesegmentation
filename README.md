@@ -8,7 +8,7 @@ Proyek ini dikembangkan untuk Tugas 2 Deep Learning — Teknologi Informasi, Uni
 
 ## Ringkasan Fitur
 
-- **Instance Segmentation**: Mengidentifikasi bentuk poligon (*mask*), *bounding box*, kategori sampah, dan *confidence score* menggunakan bobot terlatih `models/best.pt` (model final **YOLOv26 Baseline** dari hasil eksperimen 17-Fold).
+- **Instance Segmentation**: Mengidentifikasi bentuk poligon (*mask*), *bounding box*, kategori sampah, dan *confidence score* menggunakan bobot terlatih `models/best.pt` (model final **YOLOv26n-seg Baseline** dari hasil eksperimen 17-Fold).
 - **4 Mode Visualisasi Kanvas**:
   - `Interactive` — Overlay poligon vektor interaktif (klik objek, atur *Mask Opacity*, zoom & pan).
   - `YOLO Render` — Visualisasi hasil render langsung dari backend (`result.plot()`).

@@ -111,7 +111,7 @@ export default function InspectionPanel({
           Inspector
         </span>
         <span className="font-mono-tabular rounded bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
-          {result ? (result.source === 'live' ? 'YOLOv11-seg' : 'demo-sim') : 'best.pt'}
+          {result ? (result.source === 'live' ? 'YOLOv26n-seg' : 'demo-sim') : 'best.pt'}
         </span>
       </div>
 
@@ -139,7 +139,7 @@ export default function InspectionPanel({
               <div className="space-y-1.5 text-xs">
                 <div className="flex items-center justify-between rounded-md border border-slate-100 px-3 py-2">
                   <span className="text-slate-500">Architecture</span>
-                  <span className="font-medium text-slate-800">YOLOv11-seg</span>
+                  <span className="font-medium text-slate-800">YOLOv26n-seg</span>
                 </div>
                 <div className="flex items-center justify-between rounded-md border border-slate-100 px-3 py-2">
                   <span className="text-slate-500">Input Size</span>
